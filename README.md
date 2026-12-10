@@ -10,8 +10,11 @@ A small Obsidian file switcher by Jovlang. Each search term must match a contigu
 
 ## Use
 
+Open Switchatura without typing to see recently opened files. When you type, matched text is highlighted in filenames and, if enabled, folder paths.
+
 - **↑ / ↓**: Navigate matches.
 - **Enter**: Open the selected match, or create a Markdown note if there are no matches.
+- **Ctrl/Cmd+Enter**: Open the selected match (or the new note) in a new tab.
 - **Shift+Enter**: Create a Markdown note with the typed name even if there are matches.
 - **Esc**: Close the switcher.
 
