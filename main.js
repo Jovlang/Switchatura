@@ -1,6 +1,7 @@
 const { Keymap, Notice, Platform, Plugin, PluginSettingTab, Setting, SuggestModal, normalizePath } = require("obsidian");
 
 const normalize = (text) => text.normalize("NFC").toLowerCase();
+const displayName = (file) => file.extension === "md" ? file.basename : file.name;
 const noteName = (text) => text.trim().replace(/\.md$/i, "").trim();
 const validNoteName = (name) => !!name && !name.startsWith(".") && !/[<>:"/\\|?*\x00-\x1f]/.test(name);
 
@@ -94,7 +95,7 @@ class SwitcherModal extends SuggestModal {
     const byPriority = (a, b) =>
       Number(a.path.includes("/")) - Number(b.path.includes("/"))
       || Number(prefixMatches.has(b)) - Number(prefixMatches.has(a))
-      || a.name.localeCompare(b.name)
+      || displayName(a).localeCompare(displayName(b))
       || a.path.localeCompare(b.path);
     const matches = nameMatches.sort(byPriority).concat(pathMatches.sort(byPriority));
     if (matches.length) return matches;
@@ -110,7 +111,7 @@ class SwitcherModal extends SuggestModal {
       el.createDiv({ cls: "suggestion-title", text: "Create note: " + file.newNoteName });
       return;
     }
-    const name = file.extension === "md" ? file.basename : file.name;
+    const name = displayName(file);
     const folder = file.path.slice(0, -file.name.length).replace(/\/$/, "");
     const usePath = this.includeFolderPath && !!folder;
     const mask = this.terms.length ? matchMask(normalize(usePath ? file.path : file.name), this.terms) : null;
