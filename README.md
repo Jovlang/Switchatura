@@ -1,0 +1,18 @@
+# Switchatura
+
+A small Obsidian file switcher by Jovlang. Each search term must match a contiguous substring, but terms can appear in any order. Search is case-insensitive and checks filenames by default. Enable **Include folder paths** in the plugin settings to also search paths.
+
+## Install manually
+
+1. Copy `main.js` and `manifest.json` into `.obsidian/plugins/betterswitcher/` in your vault.
+2. Reload Obsidian and enable **Switchatura** under **Settings → Community plugins**.
+3. In **Settings → Hotkeys**, bind **Switchatura: Open** to your preferred shortcut. To use Ctrl+O (Cmd+O on macOS), remove that binding from the built-in Quick Switcher first.
+
+## Use
+
+- **↑ / ↓**: Navigate matches.
+- **Enter**: Open the selected match, or create a Markdown note if there are no matches.
+- **Shift+Enter**: Create a Markdown note with the typed name even if there are matches.
+- **Esc**: Close the switcher.
+
+New notes use Obsidian's configured destination. Existing files are not overwritten. There is no build step and no external dependency.
