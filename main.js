@@ -78,17 +78,22 @@ class SwitcherModal extends SuggestModal {
 
     const nameMatches = [];
     const pathMatches = [];
+    const prefixMatches = new Set();
     for (const file of this.app.vault.getFiles()) {
       const name = normalize(file.name);
       if (terms.every((term) => name.includes(term))) {
         nameMatches.push(file);
-      } else if (this.includeFolderPath) {
+      } else {
+        if (!this.includeFolderPath) continue;
         const path = normalize(file.path);
-        if (terms.every((term) => path.includes(term))) pathMatches.push(file);
+        if (!terms.every((term) => path.includes(term))) continue;
+        pathMatches.push(file);
       }
+      if (terms.some((term) => name.startsWith(term))) prefixMatches.add(file);
     }
     const byPriority = (a, b) =>
       Number(a.path.includes("/")) - Number(b.path.includes("/"))
+      || Number(prefixMatches.has(b)) - Number(prefixMatches.has(a))
       || a.name.localeCompare(b.name)
       || a.path.localeCompare(b.path);
     const matches = nameMatches.sort(byPriority).concat(pathMatches.sort(byPriority));
