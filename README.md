@@ -4,7 +4,7 @@ A small Obsidian file switcher by Jovlang. Each search term must match a contigu
 
 ## Install manually
 
-1. Copy `main.js` and `manifest.json` into `.obsidian/plugins/betterswitcher/` in your vault.
+1. Copy `main.js`, `manifest.json`, and `styles.css` into `.obsidian/plugins/betterswitcher/` in your vault.
 2. Reload Obsidian and enable **Switchatura** under **Settings → Community plugins**.
 3. In **Settings → Hotkeys**, bind **Switchatura: Open** to your preferred shortcut. To use Ctrl+O (Cmd+O on macOS), remove that binding from the built-in Quick Switcher first.
 

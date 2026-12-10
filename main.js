@@ -55,7 +55,7 @@ class SwitcherModal extends SuggestModal {
     }
     el.createDiv({ cls: "suggestion-title", text: file.extension === "md" ? file.basename : file.name });
     const folder = file.path.slice(0, -file.name.length).replace(/\/$/, "");
-    if (folder) el.createDiv({ cls: "suggestion-note", text: folder });
+    if (folder) el.createDiv({ cls: "suggestion-note switchatura-folder", text: folder });
   }
 
   onChooseSuggestion(file) {
