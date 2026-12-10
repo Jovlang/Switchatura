@@ -1,6 +1,6 @@
 # Switchatura
 
-A small Obsidian file switcher by Jovlang. Each search term must match a contiguous substring, but terms can appear in any order. Search is case-insensitive and checks filenames by default. Enable **Include folder paths** in the plugin settings to also search paths.
+A small Obsidian file switcher by Jovlang. Each search term must match a contiguous substring, but terms can appear in any order. Search is case-insensitive and checks filenames by default. Enable **Include folder paths** in the plugin settings to also search paths. Files at the vault root rank above matches in subfolders.
 
 ## Install manually
 

@@ -38,8 +38,11 @@ class SwitcherModal extends SuggestModal {
         if (terms.every((term) => path.includes(term))) pathMatches.push(file);
       }
     }
-    const byName = (a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path);
-    const matches = nameMatches.sort(byName).concat(pathMatches.sort(byName));
+    const byPriority = (a, b) =>
+      Number(a.path.includes("/")) - Number(b.path.includes("/"))
+      || a.name.localeCompare(b.name)
+      || a.path.localeCompare(b.path);
+    const matches = nameMatches.sort(byPriority).concat(pathMatches.sort(byPriority));
     if (matches.length) return matches;
 
     const name = noteName(query);
