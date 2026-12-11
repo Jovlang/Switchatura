@@ -1,4 +1,4 @@
-const { Keymap, Notice, Platform, Plugin, PluginSettingTab, Setting, SuggestModal, normalizePath } = require("obsidian");
+const { Keymap, Notice, Platform, Plugin, PluginSettingTab, Setting, SuggestModal, normalizePath, parseFrontMatterAliases } = require("obsidian");
 
 const normalize = (text) => text.normalize("NFC").toLowerCase();
 const displayName = (file) => file.extension === "md" ? file.basename : file.name;
@@ -47,7 +47,7 @@ class SwitcherModal extends SuggestModal {
     super(app);
     this.includeFolderPath = includeFolderPath;
     this.terms = [];
-    this.setPlaceholder(includeFolderPath ? "Search filenames and folder paths…" : "Search filenames…");
+    this.setPlaceholder(includeFolderPath ? "Search filenames, aliases, and paths…" : "Search filenames and aliases…");
     this.setInstructions([
       { command: "↑ ↓", purpose: "navigate" },
       { command: "↵", purpose: "open or create" },
@@ -68,37 +68,51 @@ class SwitcherModal extends SuggestModal {
   }
 
   getSuggestions(query) {
-    const terms = this.terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+    const needle = normalize(query).trim();
+    const terms = this.terms = needle ? needle.split(/\s+/) : [];
+    const { vault, workspace, metadataCache } = this.app;
     this.emptyStateText = terms.length ? "No matching files" : "No recent files";
     if (!terms.length) {
-      const { vault, workspace } = this.app;
       return [...new Set(workspace.getLastOpenFiles())]
         .map((path) => vault.getFileByPath(path))
-        .filter(Boolean);
+        .filter(Boolean)
+        .map((file) => ({ file }));
     }
 
-    const nameMatches = [];
-    const pathMatches = [];
-    const prefixMatches = new Set();
-    for (const file of this.app.vault.getFiles()) {
+    const containsAll = (text) => terms.every((term) => text.includes(term));
+    const startsWithTerm = (text) => terms.some((term) => text.startsWith(term));
+    const rankMatch = (text) => {
+      if (text === needle) return 0;
+      if (!containsAll(text)) return Infinity;
+      return startsWithTerm(text) ? 1 : 2;
+    };
+
+    const matches = [];
+    for (const file of vault.getFiles()) {
       const name = normalize(file.name);
-      if (terms.every((term) => name.includes(term))) {
-        nameMatches.push(file);
-      } else {
-        if (!this.includeFolderPath) continue;
-        const path = normalize(file.path);
-        if (!terms.every((term) => path.includes(term))) continue;
-        pathMatches.push(file);
+      let rank = normalize(displayName(file)) === needle ? 0 : rankMatch(name);
+      let alias;
+      if (rank !== 0 && file.extension === "md") {
+        const frontmatter = metadataCache.getFileCache(file)?.frontmatter;
+        for (const candidate of parseFrontMatterAliases(frontmatter ?? null) ?? []) {
+          const aliasRank = rankMatch(normalize(candidate));
+          if (aliasRank < rank) {
+            alias = candidate;
+            rank = aliasRank;
+          }
+        }
       }
-      if (terms.some((term) => name.startsWith(term))) prefixMatches.add(file);
+      if (rank === Infinity && this.includeFolderPath && containsAll(normalize(file.path))) {
+        rank = startsWithTerm(name) ? 3 : 4;
+      }
+      if (rank !== Infinity) matches.push({ file, alias, rank });
     }
-    const byPriority = (a, b) =>
-      Number(a.path.includes("/")) - Number(b.path.includes("/"))
-      || Number(prefixMatches.has(b)) - Number(prefixMatches.has(a))
-      || displayName(a).localeCompare(displayName(b))
-      || a.path.localeCompare(b.path);
-    const matches = nameMatches.sort(byPriority).concat(pathMatches.sort(byPriority));
-    if (matches.length) return matches;
+    if (matches.length) return matches.sort((a, b) =>
+      Number(a.file.path.includes("/")) - Number(b.file.path.includes("/"))
+      || a.rank - b.rank
+      || Number(!!a.alias) - Number(!!b.alias)
+      || displayName(a.file).localeCompare(displayName(b.file))
+      || a.file.path.localeCompare(b.file.path));
 
     const name = noteName(query);
     if (validNoteName(name)) return [{ newNoteName: name }];
@@ -106,13 +120,19 @@ class SwitcherModal extends SuggestModal {
     return [];
   }
 
-  renderSuggestion(file, el) {
-    if ("newNoteName" in file) {
-      el.createDiv({ cls: "suggestion-title", text: "Create note: " + file.newNoteName });
+  renderSuggestion(suggestion, el) {
+    if ("newNoteName" in suggestion) {
+      el.createDiv({ cls: "suggestion-title", text: "Create note: " + suggestion.newNoteName });
       return;
     }
+    const { file, alias } = suggestion;
     const name = displayName(file);
     const folder = file.path.slice(0, -file.name.length).replace(/\/$/, "");
+    if (alias) {
+      renderMatchText(el.createDiv({ cls: "suggestion-title" }), alias, matchMask(normalize(alias), this.terms));
+      el.createDiv({ cls: "suggestion-note switchatura-folder", text: folder ? folder + "/" + name : name });
+      return;
+    }
     const usePath = this.includeFolderPath && !!folder;
     const mask = this.terms.length ? matchMask(normalize(usePath ? file.path : file.name), this.terms) : null;
     renderMatchText(el.createDiv({ cls: "suggestion-title" }), name, mask,
@@ -122,13 +142,13 @@ class SwitcherModal extends SuggestModal {
     }
   }
 
-  onChooseSuggestion(file, event) {
+  onChooseSuggestion(suggestion, event) {
     const inNewTab = !!event && Keymap.isModifier(event, "Mod");
-    if ("newNoteName" in file) {
-      void this.createNote(file.newNoteName, false, inNewTab);
+    if ("newNoteName" in suggestion) {
+      void this.createNote(suggestion.newNoteName, false, inNewTab);
       return;
     }
-    void this.openFile(file, inNewTab);
+    void this.openFile(suggestion.file, inNewTab);
   }
 
   async createNote(name, closeOnSuccess = false, inNewTab = false) {

@@ -1,6 +1,6 @@
 # Switchatura
 
-A small Obsidian file switcher by Jovlang. Each search term must match a contiguous substring, but terms can appear in any order. Search is case-insensitive and checks filenames by default. Enable **Include folder paths** in the plugin settings to also search paths. Files at the vault root rank above matches in subfolders. Within each group, a filename that starts with a search term ranks above one that only matches later in the name.
+A small Obsidian file switcher by Jovlang. Each search term must match a contiguous substring, but terms can appear in any order. Search is case-insensitive and checks filenames and frontmatter aliases. Enable **Include folder paths** in the plugin settings to also search paths. Files at the vault root rank above matches in subfolders. Within each group, exact matches come before prefix matches, then other substring matches. Path-only matches come last within their group.
 
 ## Install manually
 
@@ -12,7 +12,7 @@ Upgrading from 1.2.1 or earlier: the plugin ID changed from `betterswitcher` to 
 
 ## Use
 
-Open Switchatura without typing to see recently opened files. When you type, matched text is highlighted in filenames and, if enabled, folder paths.
+Open Switchatura without typing to see recently opened files. When you type, matched text is highlighted in filenames, aliases, and enabled folder paths. An alias result shows the underlying note below it and opens that note.
 
 - **↑ / ↓**: Navigate matches.
 - **Enter**: Open the selected match, or create a Markdown note if there are no matches.
