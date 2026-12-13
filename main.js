@@ -2,6 +2,15 @@ const { Keymap, Notice, Platform, Plugin, PluginSettingTab, Setting, SuggestModa
 
 const normalize = (text) => text.normalize("NFC").toLowerCase();
 const displayName = (file) => file.extension === "md" ? file.basename : file.name;
+const fileTypeRank = (file) => {
+  switch (file.extension.toLowerCase()) {
+    case "md": return 0;
+    case "pdf": return 1;
+    case "json":
+    case "mp3": return 3;
+    default: return 2;
+  }
+};
 const noteName = (text) => text.trim().replace(/\.md$/i, "").trim();
 const validNoteName = (name) => !!name && !name.startsWith(".") && !/[<>:"/\\|?*\x00-\x1f]/.test(name);
 
@@ -111,6 +120,7 @@ class SwitcherModal extends SuggestModal {
       Number(a.file.path.includes("/")) - Number(b.file.path.includes("/"))
       || a.rank - b.rank
       || Number(!!a.alias) - Number(!!b.alias)
+      || fileTypeRank(a.file) - fileTypeRank(b.file)
       || displayName(a.file).localeCompare(displayName(b.file))
       || a.file.path.localeCompare(b.file.path));
 

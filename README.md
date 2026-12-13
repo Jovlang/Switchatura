@@ -38,7 +38,7 @@ Search is case-insensitive. All terms must match the same filename, the same ali
 | `arch` | Ranks `Arch.md` above `4SB archive.md` when both are at the vault root. |
 | `ubu` | Ranks `Ubuntu.md` above `Ubuntu Studio.md` when both are at the vault root. |
 
-**Ranking:** Files at the vault root come before files in subfolders. Within those groups, exact filename or alias matches come first, then names or aliases that start with a search term, then other substring matches. Folder-path-only matches come last within their group.
+**Ranking:** Files at the vault root come before files in subfolders. Within those groups, exact filename or alias matches come first, then names or aliases that start with a search term, then other substring matches. Folder-path-only matches come last within their group. For otherwise tied results, Markdown notes come first, then PDFs, then other file types, with JSON and MP3 files last.
 
 ### Frontmatter aliases
 
